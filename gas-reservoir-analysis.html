@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gas Reservoir Integrated Analysis — AI Agent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1A3A5C;
+      --blue:   #2E6DA4;
+      --light:  #E8F1FA;
+      --amber:  #E06C00;
+      --amber-light: #FFF3E0;
+      --white:  #FFFFFF;
+      --gray:   #555555;
+      --gray-light: #F5F7FA;
+      --border: #D0DCE8;
+      --green:  #27AE60;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(26,58,92,0.10);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      color: #222; background: var(--white); line-height: 1.65;
+    }
+
+    /* ── NAV ─────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(26,58,92,0.97); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 64px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .nav-brand { font-size: 1.2rem; font-weight: 700; color: var(--white); }
+    .nav-brand span { color: var(--amber); }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a {
+      color: rgba(255,255,255,0.82); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--amber); color: var(--white) !important;
+      padding: 8px 20px; border-radius: 6px; font-weight: 600 !important;
+    }
+    .nav-cta:hover { background: #c05a00 !important; }
+
+    /* ── HERO ────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(145deg, var(--navy) 0%, #0F2540 40%, #2B1B08 100%);
+      display: flex; align-items: center;
+      padding: 100px 5% 60px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -100px; right: -100px;
+      width: 550px; height: 550px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(224,108,0,0.18) 0%, transparent 70%);
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: -80px; left: -80px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(46,109,164,0.15) 0%, transparent 70%);
+    }
+    .hero-inner {
+      max-width: 1140px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 380px; gap: 60px; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(224,108,0,0.20); color: var(--amber);
+      border: 1px solid rgba(224,108,0,0.45);
+      border-radius: 20px; padding: 5px 16px;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; line-height: 1.18; color: var(--white); margin-bottom: 22px;
+    }
+    .hero h1 em { color: var(--amber); font-style: normal; }
+    .hero-sub {
+      font-size: 1.08rem; color: rgba(255,255,255,0.78);
+      max-width: 540px; margin-bottom: 36px; line-height: 1.75;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 13px 28px; border-radius: 7px;
+      font-size: 0.97rem; font-weight: 600; text-decoration: none;
+      transition: transform .15s, box-shadow .15s, background .2s;
+    }
+    .btn-primary { background: var(--amber); color: var(--white); box-shadow: 0 4px 16px rgba(224,108,0,0.35); }
+    .btn-primary:hover { background: #c05a00; transform: translateY(-2px); }
+    .btn-outline { background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,0.45); }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+
+    /* OGIP comparison card */
+    .hero-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 24px; backdrop-filter: blur(12px);
+    }
+    .hero-card-title {
+      font-size: 0.72rem; font-weight: 700; color: var(--amber);
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px;
+    }
+    .method-row { margin-bottom: 12px; }
+    .method-label { font-size: 0.75rem; color: rgba(255,255,255,0.65); margin-bottom: 4px; }
+    .method-bar-wrap { background: rgba(255,255,255,0.10); border-radius: 4px; height: 10px; overflow: hidden; margin-bottom: 3px; }
+    .method-bar { height: 100%; border-radius: 4px; }
+    .method-val { font-size: 0.70rem; color: rgba(255,255,255,0.55); text-align: right; }
+    .hero-card-divider { border: none; border-top: 1px solid rgba(255,255,255,0.10); margin: 14px 0; }
+    .p-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .p-block { background: rgba(255,255,255,0.06); border-radius: 6px; padding: 8px; }
+    .p-label { font-size: 0.62rem; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .p-val { font-size: 1rem; font-weight: 800; color: var(--amber); }
+    .drive-badge {
+      margin-top: 12px; padding: 8px 12px; border-radius: 6px;
+      background: rgba(39,174,96,0.18); border: 1px solid rgba(39,174,96,0.35);
+      font-size: 0.72rem; color: #2ECC71; font-weight: 700; text-align: center;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── SECTION WRAPPER ────────────────────────────────── */
+    section { padding: 90px 5%; }
+    .section-inner { max-width: 1140px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block; background: var(--light); color: var(--blue);
+      border-radius: 20px; padding: 4px 14px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 800; color: var(--navy); line-height: 1.25; margin-bottom: 16px;
+    }
+    .section-lead {
+      font-size: 1.05rem; color: var(--gray); max-width: 680px; margin-bottom: 52px; line-height: 1.75;
+    }
+
+    /* ── WORKFLOW ───────────────────────────────────────── */
+    #workflow { background: var(--gray-light); }
+    .workflow-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .wf-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 28px; border: 1px solid var(--border);
+      box-shadow: var(--shadow); transition: transform .2s;
+    }
+    .wf-card:hover { transform: translateY(-4px); }
+    .wf-num {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--navy); color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; margin-bottom: 16px;
+    }
+    .wf-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .wf-card p { font-size: 0.87rem; color: var(--gray); line-height: 1.65; }
+
+    /* ── METHODS ────────────────────────────────────────── */
+    .methods-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+    .method-card {
+      background: var(--white); border-radius: var(--radius); padding: 22px 18px;
+      border: 1px solid var(--border); border-top: 4px solid var(--amber);
+      box-shadow: var(--shadow); transition: transform .2s;
+    }
+    .method-card:hover { transform: translateY(-3px); }
+    .method-icon { font-size: 1.6rem; margin-bottom: 10px; }
+    .method-card h3 { font-size: 0.92rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .method-card p { font-size: 0.80rem; color: var(--gray); line-height: 1.60; }
+    .method-tag {
+      display: inline-block; margin-top: 10px; padding: 2px 8px; border-radius: 3px;
+      font-size: 0.67rem; font-weight: 700;
+      background: var(--amber-light); color: var(--amber);
+    }
+
+    /* ── OUTPUTS ────────────────────────────────────────── */
+    #deliverables { background: var(--navy); }
+    #deliverables h2 { color: var(--white); }
+    #deliverables .section-lead { color: rgba(255,255,255,0.72); }
+    #deliverables .section-tag { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); }
+    .deliverables-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .deliverable-card {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius); padding: 28px; transition: background .2s;
+    }
+    .deliverable-card:hover { background: rgba(255,255,255,0.11); }
+    .deliverable-icon { font-size: 2rem; margin-bottom: 14px; }
+    .deliverable-card h3 { font-size: 0.97rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .deliverable-card p { font-size: 0.85rem; color: rgba(255,255,255,0.67); line-height: 1.65; }
+
+    /* ── THEORY ─────────────────────────────────────────── */
+    #theory { background: var(--gray-light); }
+    .theory-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .theory-card {
+      background: var(--white); border-radius: var(--radius); padding: 26px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .theory-tag {
+      display: inline-block; background: var(--light); color: var(--blue);
+      border-radius: 4px; padding: 3px 10px;
+      font-size: 0.70rem; font-weight: 700; text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .theory-card h3 { font-size: 0.95rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .theory-card p { font-size: 0.83rem; color: var(--gray); line-height: 1.65; }
+    .theory-refs { margin-top: 10px; font-size: 0.75rem; color: rgba(85,85,85,0.65); font-style: italic; }
+
+    /* ── CONTACT ─────────────────────────────────────────── */
+    #contact { background: linear-gradient(145deg, var(--navy), #0F2540); }
+    #contact h2 { color: var(--white); }
+    #contact .section-lead { color: rgba(255,255,255,0.72); }
+    #contact .section-tag { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.85); }
+    .contact-box {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 40px; max-width: 600px;
+    }
+    .contact-box h3 { font-size: 1.15rem; font-weight: 700; color: var(--white); margin-bottom: 28px;
+      padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .contact-row { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: rgba(224,108,0,0.18); border: 1px solid rgba(224,108,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .contact-row h4 { font-size: 0.78rem; color: rgba(255,255,255,0.50); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .contact-row a { color: var(--white); font-size: 0.97rem; font-weight: 600; text-decoration: none; }
+    .contact-row a:hover { color: var(--amber); }
+    .contact-row span { color: var(--white); font-size: 0.97rem; font-weight: 600; }
+    .back-link { display: inline-block; margin-top: 30px; color: rgba(255,255,255,0.60); font-size: 0.88rem; text-decoration: none; }
+    .back-link:hover { color: var(--white); }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      background: #0A1E32; padding: 40px 5%;
+      text-align: center; color: rgba(255,255,255,0.50); font-size: 0.85rem;
+    }
+    .footer-brand { font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .footer-brand span { color: var(--amber); }
+
+    /* ── RESPONSIVE ──────────────────────────────────────── */
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-card { display: none; }
+      .workflow-grid { grid-template-columns: 1fr 1fr; }
+      .methods-grid { grid-template-columns: 1fr 1fr; }
+      .deliverables-grid { grid-template-columns: 1fr 1fr; }
+      .theory-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .workflow-grid { grid-template-columns: 1fr; }
+      .methods-grid { grid-template-columns: 1fr; }
+      .deliverables-grid { grid-template-columns: 1fr; }
+      .theory-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ──────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-brand">Gas <span>Reservoir Analysis</span></div>
+  <div class="nav-links">
+    <a href="index.html" style="color:rgba(255,255,255,0.60);">← All Agents</a>
+    <a href="#workflow">Workflow</a>
+    <a href="#methods">Methods</a>
+    <a href="#deliverables">Outputs</a>
+    <a href="#contact" class="nav-cta">Request</a>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">Gas Reservoir Engineering Agent</div>
+      <h1>OGIP, EUR, Drive Mechanism, and <em>Uncertainty Bounds</em> — From One CSV</h1>
+      <p class="hero-sub">
+        The Gas Reservoir Integrated Analysis agent runs a complete end-to-end quantitative
+        workflow on conventional dry and wet gas reservoirs: PVT computation, material balance
+        via three independent methods, aquifer model fitting, Arps decline curve analysis, and
+        bootstrap uncertainty quantification — all from a single production data file.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Request an Analysis</a>
+        <a href="#workflow" class="btn btn-outline">See the Workflow</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-card-title">OGIP Comparison — 3 Methods</div>
+      <div class="method-row">
+        <div class="method-label">Single-slope p/Z (R² = 0.98)</div>
+        <div class="method-bar-wrap"><div class="method-bar" style="width:88%; background: linear-gradient(90deg, #E06C00, #F4A336);"></div></div>
+        <div class="method-val">142 Bscf</div>
+      </div>
+      <div class="method-row">
+        <div class="method-label">Havlena-Odeh Linearization</div>
+        <div class="method-bar-wrap"><div class="method-bar" style="width:82%; background: linear-gradient(90deg, #2E6DA4, #5DADE2);"></div></div>
+        <div class="method-val">137 Bscf</div>
+      </div>
+      <div class="method-row">
+        <div class="method-label">Roach Plot (Abnormal Pressure)</div>
+        <div class="method-bar-wrap"><div class="method-bar" style="width:78%; background: linear-gradient(90deg, #1A7A40, #2ECC71);"></div></div>
+        <div class="method-val">131 Bscf</div>
+      </div>
+      <hr class="hero-card-divider"/>
+      <div class="p-grid">
+        <div class="p-block">
+          <div class="p-label">P10 EUR</div>
+          <div class="p-val">128</div>
+        </div>
+        <div class="p-block">
+          <div class="p-label">P50 EUR</div>
+          <div class="p-val">112</div>
+        </div>
+        <div class="p-block">
+          <div class="p-label">P90 EUR</div>
+          <div class="p-val">94</div>
+        </div>
+      </div>
+      <div class="drive-badge">Drive Diagnosed: VOLUMETRIC DEPLETION ✓</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WORKFLOW ────────────────────────────────────────────────────── -->
+<section id="workflow">
+  <div class="section-inner">
+    <div class="section-tag">Analysis Workflow</div>
+    <h2>9-Stage Automated Analysis Pipeline</h2>
+    <p class="section-lead">
+      A single CSV file triggers a fully automatic pipeline — PVT computation through
+      uncertainty quantification — with no manual steps and no code editing required
+      for standard dry or wet gas reservoir configurations.
+    </p>
+    <div class="workflow-grid">
+      <div class="wf-card">
+        <div class="wf-num">1</div>
+        <h3>PVT Table Computation</h3>
+        <p>
+          Z-factor via Dranchuk-Abou-Kassem (1975), gas formation volume factor B_g,
+          and viscosity via Lee-Gonzalez-Eakin — computed at every pressure step in
+          the production history using Sutton's pseudo-critical property correlations.
+        </p>
+      </div>
+      <div class="wf-card">
+        <div class="wf-num">2</div>
+        <h3>Material Balance Analysis</h3>
+        <p>
+          Three parallel material balance approaches: single-slope p/Z linear fit,
+          dual-slope p/Z piecewise fit for abnormally pressured reservoirs, and the
+          Roach (1981) linearization for geopressured systems — all computed and compared.
+        </p>
+      </div>
+      <div class="wf-card">
+        <div class="wf-num">3</div>
+        <h3>Drive Mechanism Diagnosis</h3>
+        <p>
+          Automatic diagnosis using a three-path decision tree: volumetric depletion
+          (R² &gt; 0.97), abnormally pressured (dual-slope wins by &gt;0.01 R²),
+          or water drive (W_p &gt; 1,000 bbl or strong curvature detected).
+        </p>
+      </div>
+      <div class="wf-card">
+        <div class="wf-num">4</div>
+        <h3>Havlena-Odeh Linearization</h3>
+        <p>
+          Path-adaptive: volumetric mode (F vs E_g, slope = OGIP) or water-drive mode
+          (F/E_g vs W_e/E_g). Slope test validates the aquifer model — slope must equal 1
+          for a correctly characterized system.
+        </p>
+      </div>
+      <div class="wf-card">
+        <div class="wf-num">5</div>
+        <h3>Aquifer Model Fitting</h3>
+        <p>
+          Three aquifer models tested in parallel: Fetkovich (finite PSS),
+          Carter-Tracy (infinite acting, approximate), and van Everdingen-Hurst
+          (rigorous superposition). Best model selected by slope proximity to 1 and R².
+        </p>
+      </div>
+      <div class="wf-card">
+        <div class="wf-num">6</div>
+        <h3>Arps Decline Curve Analysis</h3>
+        <p>
+          Exponential, hyperbolic, and harmonic decline models fitted simultaneously.
+          AIC (Akaike Information Criterion) selects the best model, penalizing
+          extra parameters. EUR calculated to the user-defined economic limit.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── METHODS ─────────────────────────────────────────────────────── -->
+<section id="methods" style="background: var(--white);">
+  <div class="section-inner">
+    <div class="section-tag">Technical Methods</div>
+    <h2>Industry-Standard Methods, Fully Implemented</h2>
+    <p class="section-lead">
+      Every method in the workflow is based on peer-reviewed petroleum engineering literature —
+      with equations, assumptions, and limitations clearly documented. Results are
+      cross-validated and internally consistent.
+    </p>
+    <div class="methods-grid">
+      <div class="method-card">
+        <div class="method-icon">📐</div>
+        <h3>p/Z Material Balance</h3>
+        <p>Classic volumetric gas reservoir analysis. Single-slope linear fit gives OGIP as x-intercept.
+           Dual-slope piecewise model handles abnormally pressured systems with automatic breakpoint detection.</p>
+        <span class="method-tag">Craft & Hawkins (1991)</span>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">📈</div>
+        <h3>Roach Plot</h3>
+        <p>Geopressured reservoir linearization. Correctly accounts for rock and connate-water expansion
+           where conventional p/Z over-estimates OGIP by treating early data as volumetric depletion.</p>
+        <span class="method-tag">Roach (1981) SPE 9968</span>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">🔢</div>
+        <h3>Havlena-Odeh</h3>
+        <p>Straight-line form of the generalized material balance. Simultaneously diagnoses drive
+           mechanism and solves for OGIP. Slope test (must equal 1) validates the aquifer model selection.</p>
+        <span class="method-tag">Havlena & Odeh (1963) JPT</span>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">💧</div>
+        <h3>3 Aquifer Models</h3>
+        <p>Fetkovich (finite PSS tank model), Carter-Tracy (infinite acting recursive), and van
+           Everdingen-Hurst (rigorous Laplace superposition). All three tested; best selected automatically.</p>
+        <span class="method-tag">1949–1971 Literature</span>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">📉</div>
+        <h3>Arps Decline Curves</h3>
+        <p>Exponential (b=0), hyperbolic (0&lt;b&lt;1), and harmonic (b=1) models. AIC-based model
+           selection. EUR integrated to economic limit with b-factor diagnostics for BDF validation.</p>
+        <span class="method-tag">Arps (1945) Trans. AIME</span>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">🎲</div>
+        <h3>Bootstrap Uncertainty (1,000 runs)</h3>
+        <p>Residual bootstrap on the best Arps fit: 1,000 synthetic histories generated by resampling
+           residuals. P10/P50/P90 EUR bounds reported in petroleum industry convention (P10 = high).</p>
+        <span class="method-tag">Monte Carlo · SPE Standard</span>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">⚛️</div>
+        <h3>DAK Z-Factor EOS</h3>
+        <p>Dranchuk-Abou-Kassem (1975) equation of state for Z-factor, valid for 0.2 ≤ p_pr ≤ 30
+           and 1.0 ≤ T_pr ≤ 3.0. Solved with Brent's method on the reduced-density form.</p>
+        <span class="method-tag">DAK (1975) J. Cdn. Pet. Tech.</span>
+      </div>
+      <div class="method-card">
+        <div class="method-icon">✅</div>
+        <h3>AIC Model Selection</h3>
+        <p>Akaike Information Criterion penalizes extra parameters — hyperbolic only beats
+           exponential when its fit improvement justifies the degree of freedom. Prevents
+           over-fitting on short or noisy production records.</p>
+        <span class="method-tag">Akaike (1974) IEEE Trans.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DELIVERABLES ───────────────────────────────────────────────── -->
+<section id="deliverables">
+  <div class="section-inner">
+    <div class="section-tag">Output</div>
+    <h2>What You Receive After Analysis</h2>
+    <p class="section-lead">
+      A single run produces a complete set of diagnostic plots, a structured console report,
+      a cross-validation summary, and a CSV results file — all automatically generated
+      with no post-processing required.
+    </p>
+    <div class="deliverables-grid">
+      <div class="deliverable-card">
+        <div class="deliverable-icon">📊</div>
+        <h3>p/Z Plot (pz_plot.png)</h3>
+        <p>Conventional p/Z vs G_p with single-slope fit (red), dual-slope segments (green/magenta),
+           and inflection point marker. Allows visual comparison of single-line vs piecewise
+           interpretation of pressure support.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">📐</div>
+        <h3>Roach Plot (roach_plot.png)</h3>
+        <p>Roach linearization Y-function vs G_p/(p_i−p). For abnormally pressured reservoirs
+           this should be highly linear (R² &gt; 0.95); for volumetric reservoirs expect low R²
+           — both outcomes are correctly interpreted and reported.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">📏</div>
+        <h3>Havlena-Odeh Plot (havlena_odeh.png)</h3>
+        <p>Straight-line plot in mode matching the diagnosed drive: F vs E_g for volumetric,
+           or F/E_g vs W_e/E_g for water drive. Includes aquifer model comparison table when
+           water drive is detected.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">📉</div>
+        <h3>DCA Forecast (dca_forecast.png)</h3>
+        <p>Semi-log rate vs time with historical data, best Arps model fit, EUR label,
+           dashed economic-limit line, and production forecast to 3× the historical period.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">🔍</div>
+        <h3>4-Panel Diagnostic (diagnostics.png)</h3>
+        <p>Rate vs time, pressure vs time, rate vs cumulative (BDF linearity check), and water
+           production history. The rate-vs-cumulative panel is the key diagnostic for confirming
+           boundary-dominated flow and appropriate decline model.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">📋</div>
+        <h3>Results CSV + Console Report</h3>
+        <p>Tabular results file with all OGIP estimates, DCA parameters, EUR values with P10/P50/P90,
+           and cross-validation pass/review flag. Structured console report with executive summary
+           in plain language for non-engineers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── THEORETICAL BACKGROUND ─────────────────────────────────────── -->
+<section id="theory">
+  <div class="section-inner">
+    <div class="section-tag">Scientific Foundation</div>
+    <h2>Built on Peer-Reviewed Petroleum Engineering Science</h2>
+    <p class="section-lead">
+      Every equation in the workflow is traceable to its original publication. Parameters,
+      assumptions, and validity ranges are documented so results can be independently verified
+      and published.
+    </p>
+    <div class="theory-grid">
+      <div class="theory-card">
+        <div class="theory-tag">PVT</div>
+        <h3>Gas Properties</h3>
+        <p>Sutton (1985) pseudo-critical properties. Dranchuk-Abou-Kassem (1975) Z-factor.
+           Lee-Gonzalez-Eakin (1966) viscosity. Standard B_g formula in field units.</p>
+        <div class="theory-refs">DAK EOS · SPE 14265 · JPT Aug 1966</div>
+      </div>
+      <div class="theory-card">
+        <div class="theory-tag">Material Balance</div>
+        <h3>Gas Material Balance</h3>
+        <p>Schilthuis (1936) generalized MB including water influx, rock compressibility, and
+           connate-water expansion. Havlena-Odeh (1963) straight-line form. Roach (1981) geopressure
+           correction.</p>
+        <div class="theory-refs">Trans. AIME 1936 · JPT Aug 1963 · SPE 9968</div>
+      </div>
+      <div class="theory-card">
+        <div class="theory-tag">Aquifer</div>
+        <h3>Water Influx Models</h3>
+        <p>Fetkovich (1971) finite PSS tank model. Carter-Tracy (1960) infinite acting with
+           Edwardson polynomial P_D. Van Everdingen-Hurst (1949) rigorous Laplace W_D superposition.</p>
+        <div class="theory-refs">JPT Jul 1971 · Trans. AIME 1960 · Trans. AIME 1949</div>
+      </div>
+      <div class="theory-card">
+        <div class="theory-tag">Decline</div>
+        <h3>Arps DCA</h3>
+        <p>Arps (1945) exponential, hyperbolic, and harmonic decline equations derived from loss-ratio
+           definition. EUR integration to economic limit for each model. AIC-based selection.</p>
+        <div class="theory-refs">Trans. AIME 160 (1945) · Akaike IEEE 1974</div>
+      </div>
+      <div class="theory-card">
+        <div class="theory-tag">Uncertainty</div>
+        <h3>Bootstrap P10/P50/P90</h3>
+        <p>Residual bootstrap on best Arps fit with 1,000 synthetic histories. EUR percentiles in
+           petroleum convention (P10 = high case). Narrow interval confirms statistical fit quality,
+           not model correctness.</p>
+        <div class="theory-refs">SPE Probabilistic Reserve Convention</div>
+      </div>
+      <div class="theory-card">
+        <div class="theory-tag">Validation</div>
+        <h3>Cross-Validation Checks</h3>
+        <p>Implied recovery factor (EUR/OGIP) checked against expected ranges by drive type:
+           70–90% volumetric, 50–80% abnormal pressure, 35–75% water drive. b &gt; 1 and
+           poor R² warnings automatically triggered.</p>
+        <div class="theory-refs">Craft &amp; Hawkins · Dake (1978) · Ahmed (2010)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ─────────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-tag">Get Started</div>
+    <h2>Request a Gas Reservoir Analysis</h2>
+    <p class="section-lead">
+      Provide your production history CSV or share your field parameters — the agent will
+      run the full analysis pipeline and deliver diagnostic plots, OGIP estimates, EUR with
+      uncertainty bounds, and a structured report. Contact us to get started.
+    </p>
+    <div class="contact-box">
+      <h3>Contact for Requests</h3>
+      <div class="contact-row">
+        <div class="contact-icon">👤</div>
+        <div>
+          <h4>Contact Person</h4>
+          <span>Serdar Kaya</span>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📧</div>
+        <div>
+          <h4>Email</h4>
+          <a href="mailto:serdar@grenergyllc.com">serdar@grenergyllc.com</a>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📞</div>
+        <div>
+          <h4>Phone / WhatsApp</h4>
+          <a href="tel:+905394772377">+90 539 477 2377</a>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">🏢</div>
+        <div>
+          <h4>Company</h4>
+          <span>Grenergy LLC</span>
+        </div>
+      </div>
+    </div>
+    <a href="index.html" class="back-link">← Back to All Agents</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-brand">Gas Reservoir <span>Integrated Analysis</span></div>
+  <p>AI-Powered Gas Engineering · OGIP · EUR · Aquifer Models · Decline Curves</p>
+  <p style="margin-top:8px;">Grenergy LLC · Serdar Kaya</p>
+  <p style="margin-top:10px;">&copy; 2026 Grenergy LLC. All rights reserved.</p>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        window.scrollTo({ top: target.offsetTop - 72, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

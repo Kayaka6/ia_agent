@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Agents — Grenergy LLC</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1A3A5C;
+      --blue:   #2E6DA4;
+      --light:  #E8F1FA;
+      --amber:  #E06C00;
+      --amber-light: #FFF3E0;
+      --white:  #FFFFFF;
+      --gray:   #555555;
+      --gray-light: #F5F7FA;
+      --border: #D0DCE8;
+      --green:  #27AE60;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(26,58,92,0.10);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      color: #222;
+      background: var(--white);
+      line-height: 1.65;
+    }
+
+    /* ── NAV ─────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(26,58,92,0.97);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%;
+      height: 64px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    }
+    .nav-brand {
+      font-size: 1.35rem; font-weight: 700; color: var(--white);
+      letter-spacing: -0.3px;
+    }
+    .nav-brand span { color: var(--amber); }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      color: rgba(255,255,255,0.82); text-decoration: none;
+      font-size: 0.92rem; font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--amber); color: var(--white) !important;
+      padding: 8px 20px; border-radius: 6px; font-weight: 600 !important;
+    }
+    .nav-cta:hover { background: #c05a00 !important; }
+
+    /* ── HERO ────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(145deg, var(--navy) 0%, #0F2540 40%, #1B4580 100%);
+      display: flex; align-items: center;
+      padding: 100px 5% 80px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: -120px; right: -120px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(46,109,164,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; bottom: -80px; left: -80px;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(224,108,0,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      max-width: 1140px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 460px; gap: 60px; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(224,108,0,0.18); color: var(--amber);
+      border: 1px solid rgba(224,108,0,0.4);
+      border-radius: 20px; padding: 5px 16px;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 800; line-height: 1.18;
+      color: var(--white); margin-bottom: 22px;
+    }
+    .hero h1 em { color: var(--amber); font-style: normal; }
+    .hero-sub {
+      font-size: 1.1rem; color: rgba(255,255,255,0.80);
+      max-width: 540px; margin-bottom: 36px; line-height: 1.75;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 13px 28px; border-radius: 7px;
+      font-size: 0.97rem; font-weight: 600; text-decoration: none; cursor: pointer;
+      transition: transform .15s, box-shadow .15s, background .2s;
+    }
+    .btn-primary {
+      background: var(--amber); color: var(--white);
+      box-shadow: 0 4px 16px rgba(224,108,0,0.35);
+    }
+    .btn-primary:hover { background: #c05a00; transform: translateY(-2px); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 2px solid rgba(255,255,255,0.45);
+    }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+
+    /* Floating stat card */
+    .hero-stats {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 16px; padding: 28px;
+      backdrop-filter: blur(12px);
+    }
+    .hero-stats-title {
+      font-size: 0.75rem; font-weight: 700; color: var(--amber);
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .hero-stat-row {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 14px;
+      text-decoration: none;
+      border-radius: 8px; padding: 6px 8px; margin-left: -8px; margin-right: -8px;
+      transition: background .18s;
+    }
+    .hero-stat-row:hover { background: rgba(255,255,255,0.08); }
+    .hero-stat-row:hover .hero-stat-label { color: var(--amber); }
+    .hero-stat-icon {
+      width: 36px; height: 36px; border-radius: 8px;
+      background: rgba(255,255,255,0.10); display: flex; align-items: center;
+      justify-content: center; font-size: 1.1rem; flex-shrink: 0;
+    }
+    .hero-stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.85); font-weight: 500; }
+    .hero-stat-sub { font-size: 0.75rem; color: rgba(255,255,255,0.50); }
+    .hero-divider {
+      border: none; border-top: 1px solid rgba(255,255,255,0.12);
+      margin: 18px 0;
+    }
+    .hero-stat-bottom {
+      font-size: 0.78rem; color: rgba(255,255,255,0.55); line-height: 1.6;
+    }
+    .hero-stat-bottom strong { color: rgba(255,255,255,0.85); }
+
+    /* ── SECTION WRAPPER ────────────────────────────────── */
+    section { padding: 90px 5%; }
+    .section-inner { max-width: 1140px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block;
+      background: var(--light); color: var(--blue);
+      border-radius: 20px; padding: 4px 14px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 800; color: var(--navy); line-height: 1.25; margin-bottom: 16px;
+    }
+    .section-lead {
+      font-size: 1.05rem; color: var(--gray); max-width: 700px; margin-bottom: 52px; line-height: 1.75;
+    }
+
+    /* ── WHAT IS AGENTIC ─────────────────────────────── */
+    #agentic { background: var(--gray-light); }
+    .agentic-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    .agentic-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 30px; border: 1px solid var(--border);
+      box-shadow: var(--shadow); transition: transform .2s;
+    }
+    .agentic-card:hover { transform: translateY(-4px); }
+    .agentic-icon {
+      font-size: 2rem; margin-bottom: 14px;
+    }
+    .agentic-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .agentic-card p { font-size: 0.88rem; color: var(--gray); line-height: 1.65; }
+
+    /* ── AGENTS GRID ─────────────────────────────────── */
+    .agents-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+    }
+    .agent-card {
+      background: var(--white); border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      display: flex; flex-direction: column;
+    }
+    .agent-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(26,58,92,0.16); }
+    .agent-card-header {
+      padding: 28px 28px 20px;
+      background: linear-gradient(135deg, var(--navy) 0%, #1B4580 100%);
+      position: relative; overflow: hidden;
+    }
+    .agent-card-header::after {
+      content: '';
+      position: absolute; top: -40px; right: -40px;
+      width: 120px; height: 120px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+    }
+    .agent-tag {
+      display: inline-block;
+      background: rgba(224,108,0,0.22); color: var(--amber);
+      border: 1px solid rgba(224,108,0,0.4);
+      border-radius: 4px; padding: 3px 10px;
+      font-size: 0.70rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+    .agent-card-header h3 {
+      font-size: 1.1rem; font-weight: 800; color: var(--white); line-height: 1.3;
+    }
+    .agent-card-body {
+      padding: 22px 28px 28px; flex: 1; display: flex; flex-direction: column;
+    }
+    .agent-card-body p {
+      font-size: 0.88rem; color: var(--gray); line-height: 1.65; margin-bottom: 18px; flex: 1;
+    }
+    .agent-features {
+      list-style: none; margin-bottom: 22px;
+    }
+    .agent-features li {
+      font-size: 0.82rem; color: var(--gray);
+      padding: 3px 0 3px 16px; position: relative;
+    }
+    .agent-features li::before {
+      content: '›'; position: absolute; left: 0;
+      color: var(--blue); font-weight: 700;
+    }
+    .agent-link {
+      display: inline-block;
+      background: var(--navy); color: var(--white);
+      padding: 10px 20px; border-radius: 7px;
+      font-size: 0.88rem; font-weight: 600; text-decoration: none;
+      transition: background .2s, transform .15s;
+      text-align: center;
+    }
+    .agent-link:hover { background: var(--blue); transform: translateY(-1px); }
+
+    /* fifth card centered */
+    .agents-grid-row2 {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px;
+      max-width: 760px; margin: 28px auto 0;
+    }
+
+    /* ── HOW WE WORK ─────────────────────────────────── */
+    #how { background: var(--navy); }
+    #how h2 { color: var(--white); }
+    #how .section-lead { color: rgba(255,255,255,0.72); }
+    #how .section-tag { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.85); }
+    .how-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+    }
+    .how-card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: var(--radius); padding: 26px;
+    }
+    .how-num {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--amber); color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem; margin-bottom: 14px;
+    }
+    .how-card h3 { font-size: 0.97rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .how-card p { font-size: 0.85rem; color: rgba(255,255,255,0.68); line-height: 1.65; }
+
+    /* ── CONTACT ─────────────────────────────────────── */
+    #contact {
+      background: linear-gradient(145deg, var(--navy), #0F2540);
+    }
+    #contact h2 { color: var(--white); }
+    #contact .section-lead { color: rgba(255,255,255,0.72); }
+    #contact .section-tag { background: rgba(255,255,255,0.10); color: rgba(255,255,255,0.85); }
+
+    .contact-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start;
+    }
+    .contact-info h3 { font-size: 1.25rem; font-weight: 700; color: var(--white); margin-bottom: 20px; }
+    .contact-item {
+      display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px;
+    }
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: rgba(224,108,0,0.18); border: 1px solid rgba(224,108,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .contact-item-text h4 { font-size: 0.8rem; font-weight: 700; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .contact-item-text a { color: var(--white); text-decoration: none; font-size: 1rem; font-weight: 600; }
+    .contact-item-text a:hover { color: var(--amber); }
+    .contact-item-text span { color: var(--white); font-size: 1rem; font-weight: 600; }
+
+    .contact-agents h3 { font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 16px; }
+    .contact-agent-list { list-style: none; }
+    .contact-agent-list li {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .contact-agent-list li:last-child { border-bottom: none; }
+    .contact-agent-list a {
+      color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.92rem;
+      transition: color .2s;
+    }
+    .contact-agent-list a:hover { color: var(--amber); }
+    .ca-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--amber); flex-shrink: 0;
+    }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: #0A1E32; padding: 40px 5%;
+      text-align: center; color: rgba(255,255,255,0.50);
+      font-size: 0.85rem;
+    }
+    .footer-brand { font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .footer-brand span { color: var(--amber); }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-stats { display: none; }
+      .agentic-grid { grid-template-columns: 1fr 1fr; }
+      .agents-grid { grid-template-columns: 1fr 1fr; }
+      .agents-grid-row2 { max-width: 100%; }
+      .how-grid { grid-template-columns: 1fr 1fr; }
+      .contact-wrap { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .agentic-grid { grid-template-columns: 1fr; }
+      .agents-grid { grid-template-columns: 1fr; }
+      .agents-grid-row2 { grid-template-columns: 1fr; }
+      .how-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ──────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-brand">Grenergy <span>AI</span></div>
+  <div class="nav-links">
+    <a href="#agentic">Agentic AI</a>
+    <a href="#agents">Our Agents</a>
+    <a href="#how">How We Work</a>
+    <a href="#contact" class="nav-cta">Contact</a>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">Agentic Intelligence Platform</div>
+      <h1>Specialized <em>AI Agents</em> Built for Professional Decisions</h1>
+      <p class="hero-sub">
+        From oil field redevelopment to B2B intelligence and investment evaluation — each agent is a
+        purpose-built AI system that reads your data, reasons through complex problems, and delivers
+        professional-grade outputs you can act on immediately.
+      </p>
+      <div class="hero-actions">
+        <a href="#agents" class="btn btn-primary">Explore All Agents</a>
+        <a href="#contact" class="btn btn-outline">Get in Touch</a>
+      </div>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stats-title">Active Agent Portfolio</div>
+      <a class="hero-stat-row" href="generate-newsletter.html">
+        <div class="hero-stat-icon">📰</div>
+        <div>
+          <div class="hero-stat-label">VUCA Newsletter Generator</div>
+          <div class="hero-stat-sub">Intelligence newsletters from any source</div>
+        </div>
+      </a>
+      <a class="hero-stat-row" href="find-decision-makers.html">
+        <div class="hero-stat-icon">🎯</div>
+        <div>
+          <div class="hero-stat-label">Find Decision Makers</div>
+          <div class="hero-stat-sub">B2B executive research & contact intelligence</div>
+        </div>
+      </a>
+      <a class="hero-stat-row" href="reservoir-redevelopment.html">
+        <div class="hero-stat-icon">🛢️</div>
+        <div>
+          <div class="hero-stat-label">Reservoir Redevelopment</div>
+          <div class="hero-stat-sub">Full-field petroleum engineering plans</div>
+        </div>
+      </a>
+      <a class="hero-stat-row" href="gas-reservoir-analysis.html">
+        <div class="hero-stat-icon">⛽</div>
+        <div>
+          <div class="hero-stat-label">Gas Reservoir Analysis</div>
+          <div class="hero-stat-sub">OGIP, EUR, aquifer models & decline curves</div>
+        </div>
+      </a>
+      <a class="hero-stat-row" href="EcoEvaluteBuss.html">
+        <div class="hero-stat-icon">💼</div>
+        <div>
+          <div class="hero-stat-label">EcoEvaluateBus</div>
+          <div class="hero-stat-sub">8-layer economic evaluation for investment</div>
+        </div>
+      </a>
+      <hr class="hero-divider" />
+      <div class="hero-stat-bottom">
+        Built by <strong>Serdar Kaya</strong> · Grenergy LLC<br/>
+        AI Investor · VUCA Leadership Coach · Petroleum Engineer
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHAT IS AGENTIC AI ───────────────────────────────────────────── -->
+<section id="agentic">
+  <div class="section-inner">
+    <div class="section-tag">Agentic AI</div>
+    <h2>What Makes an Agent Different</h2>
+    <p class="section-lead">
+      Traditional AI answers questions. Agentic AI completes missions. Each agent in our portfolio
+      receives a task, plans a multi-step approach, uses real tools, and delivers finished professional
+      output — without needing you to guide every step.
+    </p>
+    <div class="agentic-grid">
+      <div class="agentic-card">
+        <div class="agentic-icon">🧠</div>
+        <h3>Goal-Driven Reasoning</h3>
+        <p>
+          Each agent understands the objective — not just the prompt. It plans an approach, selects
+          the right tools, and adapts when results require a different path. You specify the outcome;
+          the agent figures out how to reach it.
+        </p>
+      </div>
+      <div class="agentic-card">
+        <div class="agentic-icon">🔧</div>
+        <h3>Tool Use & Multi-Step Execution</h3>
+        <p>
+          Our agents read documents, search the web, run calculations, write code, and generate
+          formatted reports — all autonomously in sequence. A single instruction can trigger
+          dozens of coordinated actions.
+        </p>
+      </div>
+      <div class="agentic-card">
+        <div class="agentic-icon">📄</div>
+        <h3>Professional-Grade Deliverables</h3>
+        <p>
+          Every agent is designed to produce boardroom-ready output: structured Word documents,
+          formatted Excel tables, diagnostic charts, or publication-ready HTML — not raw
+          AI text that needs heavy editing.
+        </p>
+      </div>
+      <div class="agentic-card">
+        <div class="agentic-icon">🔬</div>
+        <h3>Domain-Specific Intelligence</h3>
+        <p>
+          Each agent is built on deep domain knowledge — reservoir engineering equations,
+          investment valuation frameworks, VUCA leadership methodology, B2B research
+          protocols — applied consistently at every run.
+        </p>
+      </div>
+      <div class="agentic-card">
+        <div class="agentic-icon">⚡</div>
+        <h3>Hours Not Weeks</h3>
+        <p>
+          Tasks that would take a specialist days — a full reservoir redevelopment plan,
+          an economic investment report, a company decision-maker database — are completed
+          in hours with consistent quality every time.
+        </p>
+      </div>
+      <div class="agentic-card">
+        <div class="agentic-icon">🌍</div>
+        <h3>Any Input Format</h3>
+        <p>
+          Agents accept PDFs, Word documents, PowerPoint presentations, CSV data files,
+          URLs, or plain text. They extract, parse, and integrate information from multiple
+          sources into a single coherent output.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── AGENTS ───────────────────────────────────────────────────────── -->
+<section id="agents" style="background: var(--white);">
+  <div class="section-inner">
+    <div class="section-tag">Agent Portfolio</div>
+    <h2>Five Specialized AI Agents</h2>
+    <p class="section-lead">
+      Each agent is independently deployable, domain-expert in its field, and calibrated through
+      repeated real-world use. Click any agent to read its full capability profile.
+    </p>
+
+    <div class="agents-grid">
+      <!-- 1 Newsletter -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-tag">Intelligence · Publishing</div>
+          <h3>VUCA Leadership Newsletter Generator</h3>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            Transforms any source material — PDF, PPTX, DOCX, or live web intelligence — into a
+            professional VUCA Leadership newsletter. Covers energy markets, geopolitics, war analysis,
+            and human behaviour with data-driven leadership prescriptions.
+          </p>
+          <ul class="agent-features">
+            <li>HTML or Word DOCX output with embedded slide images</li>
+            <li>VUCA framework mapping (V, U, C, A blocks)</li>
+            <li>Leadership playbook with actionable prescriptions</li>
+            <li>5 topic templates: energy, war, geopolitics, psychology, strategy</li>
+            <li>10+ real newsletters produced (LinkedIn, 1,000+ subscribers)</li>
+          </ul>
+          <a href="generate-newsletter.html" class="agent-link">View Full Profile →</a>
+        </div>
+      </div>
+
+      <!-- 2 Decision Makers -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-tag">B2B Intelligence · Sales</div>
+          <h3>Find Decision Makers</h3>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            Researches any list of companies to identify management teams and key decision makers.
+            Sources company websites, SEC filings, Crunchbase, press releases, and global business
+            registries to build tiered contact intelligence.
+          </p>
+          <ul class="agent-features">
+            <li>Company profile table with social media links</li>
+            <li>Decision-maker contacts: CEO, C-Suite, VPs, Board</li>
+            <li>Tier 1–4 hierarchy with confidence scoring</li>
+            <li>Excel + CSV dual output with styled headers</li>
+            <li>Works from company names, URLs, or sector queries</li>
+          </ul>
+          <a href="find-decision-makers.html" class="agent-link">View Full Profile →</a>
+        </div>
+      </div>
+
+      <!-- 3 Reservoir Redevelopment -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-tag">Petroleum Engineering</div>
+          <h3>Reservoir Redevelopment Plan Generator</h3>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            Acts as a senior petroleum reservoir engineer to analyze all available field documents
+            and produce a comprehensive full-field redevelopment plan — integrating geology,
+            engineering, EOR strategy, and economic evaluation.
+          </p>
+          <ul class="agent-features">
+            <li>Multi-document reading: PDFs, well logs, PVT, core analysis, seismic</li>
+            <li>Reservoir characterization & dynamic modelling</li>
+            <li>EOR / IOR strategy evaluation</li>
+            <li>Drilling, workover & completion program</li>
+            <li>Integrated economic evaluation with Excel financials</li>
+          </ul>
+          <a href="reservoir-redevelopment.html" class="agent-link">View Full Profile →</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="agents-grid-row2">
+      <!-- 4 Gas Analysis -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-tag">Gas Engineering · Analytics</div>
+          <h3>Gas Reservoir Integrated Analysis</h3>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            End-to-end quantitative workflow for conventional dry and wet gas reservoirs: PVT
+            computation, material balance (p/Z, Havlena-Odeh, Roach), three aquifer models,
+            and Arps decline curve analysis with bootstrap uncertainty quantification.
+          </p>
+          <ul class="agent-features">
+            <li>OGIP from 3 independent methods (single-slope, dual-slope, Roach)</li>
+            <li>Automatic drive mechanism diagnosis (volumetric, water-drive, abnormal pressure)</li>
+            <li>EUR with P10/P50/P90 bounds (1,000 bootstrap iterations)</li>
+            <li>5 diagnostic PNG plots + results CSV</li>
+            <li>Dranchuk-Abou-Kassem Z-factor, Arps DCA, AIC model selection</li>
+          </ul>
+          <a href="gas-reservoir-analysis.html" class="agent-link">View Full Profile →</a>
+        </div>
+      </div>
+
+      <!-- 5 EcoEvaBus -->
+      <div class="agent-card">
+        <div class="agent-card-header">
+          <div class="agent-tag">Investment · Finance</div>
+          <h3>EcoEvaluateBus — Economic Evaluation</h3>
+        </div>
+        <div class="agent-card-body">
+          <p>
+            An 8-layer economic evaluation framework that turns a business description into a
+            boardroom-ready investment report — with financial modeling, risk scoring, market
+            analysis, and a clear INVEST / DO NOT INVEST verdict.
+          </p>
+          <ul class="agent-features">
+            <li>8 evaluation layers: Market, Financial, Strategic, Risk, Ops, Timing, Funding, Exit</li>
+            <li>5-year projections with NPV, IRR, payback period, and EBITDA</li>
+            <li>6 embedded charts including radar, waterfall, and risk heatmap</li>
+            <li>Professional Word .docx report with 10 structured sections</li>
+            <li>Applied to DermaSpin, Securify Identity, AI-HR Portal</li>
+          </ul>
+          <a href="EcoEvaluteBuss.html" class="agent-link">View Full Profile →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW WE WORK ──────────────────────────────────────────────────── -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-tag">Process</div>
+    <h2>How We Work With You</h2>
+    <p class="section-lead">
+      From your first inquiry to the delivered output, the process is designed to minimize
+      your effort while maximizing the quality and relevance of the result.
+    </p>
+    <div class="how-grid">
+      <div class="how-card">
+        <div class="how-num">1</div>
+        <h3>Select Your Agent</h3>
+        <p>Choose the agent that fits your need — or contact us to identify the right tool for your specific challenge.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">2</div>
+        <h3>Provide Your Materials</h3>
+        <p>Share your documents, data files, company lists, or describe your subject. PDFs, Word, Excel, PPTX, and plain text are all accepted.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">3</div>
+        <h3>Agent Runs Autonomously</h3>
+        <p>The selected agent reads, reasons, computes, and generates output — no guiding needed. You can observe progress or wait for completion.</p>
+      </div>
+      <div class="how-card">
+        <div class="how-num">4</div>
+        <h3>Receive Professional Output</h3>
+        <p>You receive a fully formatted, actionable deliverable: a Word report, Excel table, HTML newsletter, diagnostic plots, or structured data export.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ─────────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-tag">Get in Touch</div>
+    <h2>Request an Agent or Custom Engagement</h2>
+    <p class="section-lead">
+      Ready to put these agents to work? Contact us to discuss your specific use case,
+      request a demonstration, or commission a custom agent for your domain.
+    </p>
+    <div class="contact-wrap">
+      <div class="contact-info">
+        <h3>Contact Information</h3>
+        <div class="contact-item">
+          <div class="contact-icon">👤</div>
+          <div class="contact-item-text">
+            <h4>Contact Person</h4>
+            <span>Serdar Kaya</span>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div class="contact-item-text">
+            <h4>Email</h4>
+            <a href="mailto:serdar@grenergyllc.com">serdar@grenergyllc.com</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div class="contact-item-text">
+            <h4>Phone / WhatsApp</h4>
+            <a href="tel:+905394772377">+90 539 477 2377</a>
+          </div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🏢</div>
+          <div class="contact-item-text">
+            <h4>Company</h4>
+            <span>Grenergy LLC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-agents">
+        <h3>Quick Access — Agent Pages</h3>
+        <ul class="contact-agent-list">
+          <li>
+            <div class="ca-dot"></div>
+            <a href="generate-newsletter.html">VUCA Leadership Newsletter Generator</a>
+          </li>
+          <li>
+            <div class="ca-dot"></div>
+            <a href="find-decision-makers.html">Find Decision Makers</a>
+          </li>
+          <li>
+            <div class="ca-dot"></div>
+            <a href="reservoir-redevelopment.html">Reservoir Redevelopment Plan Generator</a>
+          </li>
+          <li>
+            <div class="ca-dot"></div>
+            <a href="gas-reservoir-analysis.html">Gas Reservoir Integrated Analysis</a>
+          </li>
+          <li>
+            <div class="ca-dot"></div>
+            <a href="EcoEvaluteBuss.html">EcoEvaluateBus — Economic Evaluation for Business</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-brand">Grenergy <span>AI</span></div>
+  <p>Specialized Agentic AI Solutions for Energy, Business Intelligence &amp; Investment</p>
+  <p style="margin-top:10px;">&copy; 2026 Grenergy LLC · Serdar Kaya. All rights reserved.</p>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        window.scrollTo({ top: target.offsetTop - 72, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>

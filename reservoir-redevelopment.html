@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservoir Redevelopment Plan Generator — AI Agent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:   #1A3A5C;
+      --blue:   #2E6DA4;
+      --light:  #E8F1FA;
+      --amber:  #E06C00;
+      --teal:   #0E7A6A;
+      --teal-light: #E0F4F1;
+      --teal-dark: #085A4D;
+      --white:  #FFFFFF;
+      --gray:   #555555;
+      --gray-light: #F5F7FA;
+      --border: #D0DCE8;
+      --green:  #27AE60;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(26,58,92,0.10);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+      color: #222; background: var(--white); line-height: 1.65;
+    }
+
+    /* ── NAV ─────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(14,58,44,0.97); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 64px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.22);
+    }
+    .nav-brand { font-size: 1.2rem; font-weight: 700; color: var(--white); }
+    .nav-brand span { color: #4ECDC4; }
+    .nav-links { display: flex; gap: 2rem; align-items: center; }
+    .nav-links a {
+      color: rgba(255,255,255,0.82); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500; transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-cta {
+      background: var(--amber); color: var(--white) !important;
+      padding: 8px 20px; border-radius: 6px; font-weight: 600 !important;
+    }
+    .nav-cta:hover { background: #c05a00 !important; }
+
+    /* ── HERO ────────────────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #071C11 0%, #0A3020 45%, #0E4A38 100%);
+      display: flex; align-items: center;
+      padding: 100px 5% 60px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -100px; right: -100px;
+      width: 550px; height: 550px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(14,122,106,0.22) 0%, transparent 70%);
+    }
+    .hero::after {
+      content: ''; position: absolute; bottom: -80px; left: -80px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(224,108,0,0.10) 0%, transparent 70%);
+    }
+    .hero-inner {
+      max-width: 1140px; margin: 0 auto;
+      display: grid; grid-template-columns: 1fr 380px; gap: 60px; align-items: center;
+      position: relative; z-index: 1;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(14,122,106,0.22); color: #4ECDC4;
+      border: 1px solid rgba(14,122,106,0.45);
+      border-radius: 20px; padding: 5px 16px;
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; line-height: 1.18; color: var(--white); margin-bottom: 22px;
+    }
+    .hero h1 em { color: #4ECDC4; font-style: normal; }
+    .hero-sub {
+      font-size: 1.08rem; color: rgba(255,255,255,0.78);
+      max-width: 540px; margin-bottom: 36px; line-height: 1.75;
+    }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 13px 28px; border-radius: 7px;
+      font-size: 0.97rem; font-weight: 600; text-decoration: none;
+      transition: transform .15s, box-shadow .15s, background .2s;
+    }
+    .btn-primary { background: var(--teal); color: var(--white); box-shadow: 0 4px 16px rgba(14,122,106,0.35); }
+    .btn-primary:hover { background: var(--teal-dark); transform: translateY(-2px); }
+    .btn-outline { background: transparent; color: var(--white); border: 2px solid rgba(255,255,255,0.45); }
+    .btn-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+
+    /* Plan metrics card */
+    .hero-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 24px; backdrop-filter: blur(12px);
+    }
+    .hero-card-title {
+      font-size: 0.72rem; font-weight: 700; color: #4ECDC4;
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 16px;
+    }
+    .plan-section-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    }
+    .ps-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #4ECDC4; flex-shrink: 0;
+    }
+    .ps-label { font-size: 0.80rem; color: rgba(255,255,255,0.80); }
+    .ps-line {
+      flex: 1; height: 4px; border-radius: 2px;
+      background: rgba(78,205,196,0.25); overflow: hidden;
+    }
+    .ps-fill { height: 100%; border-radius: 2px; background: #4ECDC4; }
+    .hero-card-footer {
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.10);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center;
+    }
+    .hcf-val { font-size: 1.3rem; font-weight: 800; color: var(--amber); display: block; }
+    .hcf-lbl { font-size: 0.67rem; color: rgba(255,255,255,0.50); }
+
+    /* ── SECTION WRAPPER ────────────────────────────────── */
+    section { padding: 90px 5%; }
+    .section-inner { max-width: 1140px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block; background: var(--teal-light); color: var(--teal);
+      border-radius: 20px; padding: 4px 14px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 800; color: var(--navy); line-height: 1.25; margin-bottom: 16px;
+    }
+    .section-lead {
+      font-size: 1.05rem; color: var(--gray); max-width: 680px; margin-bottom: 52px; line-height: 1.75;
+    }
+
+    /* ── HOW ───────────────────────────────────────────── */
+    #how { background: var(--gray-light); }
+    .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .step-card {
+      background: var(--white); border-radius: var(--radius);
+      padding: 30px; border: 1px solid var(--border);
+      box-shadow: var(--shadow); transition: transform .2s;
+    }
+    .step-card:hover { transform: translateY(-4px); }
+    .step-num {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: var(--teal); color: var(--white);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; margin-bottom: 16px;
+    }
+    .step-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .step-card p { font-size: 0.88rem; color: var(--gray); line-height: 1.65; }
+
+    /* ── PLAN SECTIONS ─────────────────────────────────── */
+    .plan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .plan-card {
+      background: var(--white); border-radius: var(--radius); padding: 22px 18px;
+      border: 1px solid var(--border); border-top: 4px solid var(--teal);
+      box-shadow: var(--shadow); transition: transform .2s; position: relative;
+    }
+    .plan-card:hover { transform: translateY(-3px); }
+    .plan-num {
+      position: absolute; top: -14px; left: 18px;
+      background: var(--amber); color: var(--white);
+      border-radius: 50%; width: 28px; height: 28px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 800;
+    }
+    .plan-card h3 { font-size: 0.90rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .plan-card ul { list-style: none; }
+    .plan-card ul li {
+      font-size: 0.78rem; color: var(--gray); padding: 2px 0 2px 14px; position: relative;
+    }
+    .plan-card ul li::before { content: '›'; position: absolute; left: 0; color: var(--teal); font-weight: 700; }
+
+    /* ── DELIVERABLES ────────────────────────────────── */
+    #deliverables { background: #071C11; }
+    #deliverables h2 { color: var(--white); }
+    #deliverables .section-lead { color: rgba(255,255,255,0.70); }
+    #deliverables .section-tag { background: rgba(78,205,196,0.15); color: #4ECDC4; }
+    .deliverables-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .deliverable-card {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: var(--radius); padding: 28px; transition: background .2s;
+    }
+    .deliverable-card:hover { background: rgba(255,255,255,0.10); }
+    .deliverable-icon { font-size: 2rem; margin-bottom: 14px; }
+    .deliverable-card h3 { font-size: 0.97rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .deliverable-card p { font-size: 0.85rem; color: rgba(255,255,255,0.65); line-height: 1.65; }
+
+    /* ── CASE STUDIES ─────────────────────────────────── */
+    #cases { background: var(--gray-light); }
+    .cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+    .case-card {
+      background: var(--white); border-radius: var(--radius); padding: 28px;
+      border: 1px solid var(--border); box-shadow: var(--shadow);
+    }
+    .case-tag {
+      display: inline-block; background: var(--teal-light); color: var(--teal);
+      border-radius: 4px; padding: 3px 10px;
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .case-card h3 { font-size: 1rem; font-weight: 700; color: var(--navy); margin-bottom: 8px; }
+    .case-card p { font-size: 0.86rem; color: var(--gray); line-height: 1.65; }
+    .case-badge {
+      display: inline-block; margin-top: 12px;
+      background: #E0F4F1; color: var(--teal);
+      border-radius: 5px; padding: 4px 12px; font-size: 0.78rem; font-weight: 700;
+    }
+
+    /* ── CONTACT ─────────────────────────────────────── */
+    #contact { background: linear-gradient(145deg, #071C11, #0A3020); }
+    #contact h2 { color: var(--white); }
+    #contact .section-lead { color: rgba(255,255,255,0.72); }
+    #contact .section-tag { background: rgba(78,205,196,0.15); color: #4ECDC4; }
+    .contact-box {
+      background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px; padding: 40px; max-width: 600px;
+    }
+    .contact-box h3 { font-size: 1.15rem; font-weight: 700; color: var(--white); margin-bottom: 28px;
+      padding-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+    .contact-row { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      background: rgba(224,108,0,0.18); border: 1px solid rgba(224,108,0,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .contact-row h4 { font-size: 0.78rem; color: rgba(255,255,255,0.50); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px; }
+    .contact-row a { color: var(--white); font-size: 0.97rem; font-weight: 600; text-decoration: none; }
+    .contact-row a:hover { color: var(--amber); }
+    .contact-row span { color: var(--white); font-size: 0.97rem; font-weight: 600; }
+    .back-link { display: inline-block; margin-top: 30px; color: rgba(255,255,255,0.60); font-size: 0.88rem; text-decoration: none; }
+    .back-link:hover { color: var(--white); }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: #050E08; padding: 40px 5%;
+      text-align: center; color: rgba(255,255,255,0.45); font-size: 0.85rem;
+    }
+    .footer-brand { font-size: 1.1rem; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+    .footer-brand span { color: #4ECDC4; }
+
+    /* ── RESPONSIVE ──────────────────────────────────── */
+    @media (max-width: 960px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-card { display: none; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .plan-grid { grid-template-columns: 1fr 1fr; }
+      .deliverables-grid { grid-template-columns: 1fr 1fr; }
+      .cases-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .steps-grid { grid-template-columns: 1fr; }
+      .plan-grid { grid-template-columns: 1fr; }
+      .deliverables-grid { grid-template-columns: 1fr; }
+      .cases-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── NAVIGATION ──────────────────────────────────────────────────── -->
+<nav>
+  <div class="nav-brand">Reservoir <span>Redevelopment</span></div>
+  <div class="nav-links">
+    <a href="index.html" style="color:rgba(255,255,255,0.60);">← All Agents</a>
+    <a href="#how">How It Works</a>
+    <a href="#plan">Plan Sections</a>
+    <a href="#deliverables">Outputs</a>
+    <a href="#contact" class="nav-cta">Request</a>
+  </div>
+</nav>
+
+<!-- ── HERO ────────────────────────────────────────────────────────── -->
+<section class="hero" id="home">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-badge">AI Petroleum Engineering Agent</div>
+      <h1>Full-Field <em>Reservoir Redevelopment</em> Plans — From Your Documents</h1>
+      <p class="hero-sub">
+        The Reservoir Redevelopment agent acts as a senior petroleum reservoir engineer,
+        geoscientist, and field development planner. It reads all your field documents —
+        well logs, PVT studies, core analyses, production data, and seismic interpretations —
+        and delivers a comprehensive, multi-section redevelopment plan with integrated
+        economic evaluation.
+      </p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Request a Study</a>
+        <a href="#how" class="btn btn-outline">See How It Works</a>
+      </div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-card-title">Redevelopment Plan Coverage</div>
+      <div class="plan-section-row">
+        <div class="ps-dot"></div>
+        <span class="ps-label">Reservoir Characterization</span>
+        <div class="ps-line"><div class="ps-fill" style="width:95%"></div></div>
+      </div>
+      <div class="plan-section-row">
+        <div class="ps-dot"></div>
+        <span class="ps-label">Dynamic Modelling</span>
+        <div class="ps-line"><div class="ps-fill" style="width:88%"></div></div>
+      </div>
+      <div class="plan-section-row">
+        <div class="ps-dot"></div>
+        <span class="ps-label">EOR / IOR Strategy</span>
+        <div class="ps-line"><div class="ps-fill" style="width:92%"></div></div>
+      </div>
+      <div class="plan-section-row">
+        <div class="ps-dot"></div>
+        <span class="ps-label">Drilling & Completions</span>
+        <div class="ps-line"><div class="ps-fill" style="width:85%"></div></div>
+      </div>
+      <div class="plan-section-row">
+        <div class="ps-dot"></div>
+        <span class="ps-label">Economic Evaluation</span>
+        <div class="ps-line"><div class="ps-fill" style="width:90%"></div></div>
+      </div>
+      <div class="hero-card-footer">
+        <div><span class="hcf-val">10+</span><span class="hcf-lbl">Report Sections</span></div>
+        <div><span class="hcf-val">3</span><span class="hcf-lbl">Fields Studied</span></div>
+        <div><span class="hcf-val">NPV+IRR</span><span class="hcf-lbl">Economics</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ────────────────────────────────────────────────── -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-tag">Process</div>
+    <h2>From Field Documents to Redevelopment Plan in 3 Steps</h2>
+    <p class="section-lead">
+      The agent operates in two modes — a fresh run that builds a plan from base documents,
+      and an update run that incorporates new information into an existing report. No user
+      guidance is needed at any point.
+    </p>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <h3>Provide Field Documents</h3>
+        <p>
+          Place all available field documents into the input folder: PDF reports, well log
+          summaries, PVT studies, core analysis data, seismic interpretations, production
+          history tables, and any prior studies. Multiple files and formats accepted.
+        </p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <h3>Agent Reads, Analyses & Plans</h3>
+        <p>
+          The agent extracts text and images from all documents, integrates the data across
+          disciplines (geology, reservoir engineering, production, economics), and builds
+          a coherent multi-section redevelopment plan tailored to the specific field characteristics.
+        </p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <h3>Receive a Comprehensive Redevelopment Plan</h3>
+        <p>
+          You receive a structured plan covering all aspects of field redevelopment — from
+          reservoir characterization and EOR strategy to a drilling program, facilities assessment,
+          and a complete economic evaluation with NPV, IRR, and scenario analysis in Excel.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PLAN SECTIONS ───────────────────────────────────────────────── -->
+<section id="plan" style="background: var(--white);">
+  <div class="section-inner">
+    <div class="section-tag">Plan Architecture</div>
+    <h2>Comprehensive 10+ Section Redevelopment Plan</h2>
+    <p class="section-lead">
+      Every redevelopment plan is structured around a rigorous framework covering all
+      technical and commercial dimensions — with each section independently substantiated
+      by the available field data.
+    </p>
+    <div class="plan-grid">
+      <div class="plan-card">
+        <div class="plan-num">1</div>
+        <h3>Field Overview & History</h3>
+        <ul>
+          <li>Field location & setting</li>
+          <li>Discovery & development timeline</li>
+          <li>Production history analysis</li>
+          <li>Current field status</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">2</div>
+        <h3>Reservoir Characterization</h3>
+        <ul>
+          <li>Structural & stratigraphic setting</li>
+          <li>Rock & fluid properties</li>
+          <li>Petrophysical evaluation</li>
+          <li>OOIP / OGIP estimation</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">3</div>
+        <h3>Dynamic Modelling</h3>
+        <ul>
+          <li>Drive mechanism analysis</li>
+          <li>Material balance results</li>
+          <li>Recovery factor assessment</li>
+          <li>Remaining reserve estimates</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">4</div>
+        <h3>Production Performance</h3>
+        <ul>
+          <li>Well-by-well analysis</li>
+          <li>Decline curve analysis</li>
+          <li>Water / gas breakthrough</li>
+          <li>Productivity index trends</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">5</div>
+        <h3>EOR / IOR Strategy</h3>
+        <ul>
+          <li>EOR method screening</li>
+          <li>Water / gas injection design</li>
+          <li>Thermal / chemical options</li>
+          <li>Incremental recovery forecast</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">6</div>
+        <h3>Drilling Program</h3>
+        <ul>
+          <li>Well inventory assessment</li>
+          <li>Infill & new well locations</li>
+          <li>Horizontal / multilateral design</li>
+          <li>Drilling schedule & cost</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">7</div>
+        <h3>Workover & Completions</h3>
+        <ul>
+          <li>Workover candidate selection</li>
+          <li>Stimulation recommendations</li>
+          <li>Completion optimization</li>
+          <li>Expected production gains</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">8</div>
+        <h3>Facilities & Infrastructure</h3>
+        <ul>
+          <li>Surface facility capacity</li>
+          <li>Processing & separation needs</li>
+          <li>Pipeline & injection system</li>
+          <li>Brownfield upgrade requirements</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">9</div>
+        <h3>Risk & Uncertainty</h3>
+        <ul>
+          <li>Technical risk register</li>
+          <li>Uncertainty in reserve estimates</li>
+          <li>Sensitivity analysis</li>
+          <li>Mitigation strategies</li>
+        </ul>
+      </div>
+      <div class="plan-card">
+        <div class="plan-num">10</div>
+        <h3>Economic Evaluation</h3>
+        <ul>
+          <li>CAPEX & OPEX breakdown</li>
+          <li>Revenue & cash flow projections</li>
+          <li>NPV, IRR, payback period</li>
+          <li>Multi-scenario comparison</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── DELIVERABLES ───────────────────────────────────────────────── -->
+<section id="deliverables">
+  <div class="section-inner">
+    <div class="section-tag">Output</div>
+    <h2>What You Receive</h2>
+    <p class="section-lead">
+      The agent produces a complete, professional redevelopment plan — not a template
+      filled with placeholders, but a fully substantiated technical document built from
+      your actual field data.
+    </p>
+    <div class="deliverables-grid">
+      <div class="deliverable-card">
+        <div class="deliverable-icon">📋</div>
+        <h3>Full Redevelopment Report</h3>
+        <p>A structured multi-section Word document covering all technical and commercial
+           aspects — ready for internal review, board presentation, or submission to partners
+           and regulators.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">💹</div>
+        <h3>Economic Evaluation (Excel)</h3>
+        <p>Integrated financial model with CAPEX / OPEX tables, annual cash flow forecasts,
+           NPV at multiple discount rates, IRR, payback period, and scenario comparison
+           (base, optimistic, conservative).</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">📊</div>
+        <h3>Production Forecast Charts</h3>
+        <p>Decline curve plots, cumulative production forecasts, and recovery factor charts
+           for base case and redevelopment scenarios — generated automatically from field data.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">🛢️</div>
+        <h3>EOR Screening Matrix</h3>
+        <p>Systematic evaluation of applicable enhanced oil recovery methods against the
+           field's rock and fluid properties — with incremental recovery potential and
+           technical feasibility assessment for each method.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">🗺️</div>
+        <h3>Drilling & Workover Program</h3>
+        <p>Prioritized well activity schedule with locations, well types, expected production
+           gains, estimated costs, and recommended sequence — ranked by economic contribution.</p>
+      </div>
+      <div class="deliverable-card">
+        <div class="deliverable-icon">🔄</div>
+        <h3>Update Mode — Continuous Refinement</h3>
+        <p>As new data arrives (new well results, updated PVT, revised production history),
+           simply add files to the update folder — the agent produces a revised report
+           dated alongside the original, documenting what changed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CASE STUDIES ────────────────────────────────────────────────── -->
+<section id="cases">
+  <div class="section-inner">
+    <div class="section-tag">Applied Studies</div>
+    <h2>Fields Studied by This Agent</h2>
+    <p class="section-lead">
+      The agent has been applied to real field studies across multiple basins and reservoir
+      types — from a mature heavy oil field in Turkey to a carbonate gas reservoir in Bahrain
+      and a tight oil play in Texas.
+    </p>
+    <div class="cases-grid">
+      <div class="case-card">
+        <div class="case-tag">Heavy Oil · Carbonates · Turkey</div>
+        <h3>Bati Raman Field — Türkiye</h3>
+        <p>
+          One of the world's largest heavy oil fields (API ~12°). Agent analyzed over 40 years
+          of production history, evaluated CO₂ miscible flooding performance, and generated a
+          full redevelopment plan covering infill drilling, CO₂ injection optimization,
+          and steam injection screening.
+        </p>
+        <div class="case-badge">Carbonate · CO₂ EOR · 55+ Mmbbl OOIP</div>
+      </div>
+      <div class="case-card">
+        <div class="case-tag">Gas · Carbonates · Bahrain</div>
+        <h3>Khuff Gas Reservoir — Awali Field</h3>
+        <p>
+          Deep carbonate gas reservoir in Bahrain. Agent integrated PVT data, well test
+          results, and production history to characterize drive mechanism, estimate OGIP,
+          and recommend a depletion and compression strategy with economic evaluation.
+        </p>
+        <div class="case-badge">Carbonate · Dry Gas · Aquifer Drive</div>
+      </div>
+      <div class="case-card">
+        <div class="case-tag">Oil · Sandstone · Texas</div>
+        <h3>Luigi Field — Stoic TX</h3>
+        <p>
+          Tight sandstone oil play in Texas. Agent evaluated existing well performance,
+          modeled decline curves, assessed infill drilling potential, and produced an
+          economic evaluation for a multi-well horizontal drilling redevelopment program.
+        </p>
+        <div class="case-badge">Sandstone · Tight Oil · Horizontal Wells</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ─────────────────────────────────────────────────────── -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="section-tag">Get Started</div>
+    <h2>Request a Reservoir Redevelopment Study</h2>
+    <p class="section-lead">
+      Share your field data and documents — or tell us your field characteristics —
+      and the agent will produce a comprehensive redevelopment plan. Contact us to
+      discuss your study requirements.
+    </p>
+    <div class="contact-box">
+      <h3>Contact for Requests</h3>
+      <div class="contact-row">
+        <div class="contact-icon">👤</div>
+        <div>
+          <h4>Contact Person</h4>
+          <span>Serdar Kaya</span>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📧</div>
+        <div>
+          <h4>Email</h4>
+          <a href="mailto:serdar@grenergyllc.com">serdar@grenergyllc.com</a>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">📞</div>
+        <div>
+          <h4>Phone / WhatsApp</h4>
+          <a href="tel:+905394772377">+90 539 477 2377</a>
+        </div>
+      </div>
+      <div class="contact-row">
+        <div class="contact-icon">🏢</div>
+        <div>
+          <h4>Company</h4>
+          <span>Grenergy LLC</span>
+        </div>
+      </div>
+    </div>
+    <a href="index.html" class="back-link">← Back to All Agents</a>
+  </div>
+</section>
+
+<!-- ── FOOTER ────────────────────────────────────────────────────── -->
+<footer>
+  <div class="footer-brand">Reservoir <span>Redevelopment</span> Agent</div>
+  <p>AI-Powered Petroleum Engineering · Grenergy LLC · Serdar Kaya</p>
+  <p style="margin-top:10px;">&copy; 2026 Grenergy LLC. All rights reserved.</p>
+</footer>
+
+<script>
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', function(e) {
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        window.scrollTo({ top: target.offsetTop - 72, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
